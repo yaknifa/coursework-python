@@ -1,14 +1,14 @@
 from fastapi import FastAPI, Depends, HTTPException, Query
 from threading import Thread
 from sqlalchemy.orm import Session
-from .events import consume, user_genres, cartoons
-from .logic import build_recommendations
-from .database import SessionLocal
-from .models import ViewHistory
+from recomserv.events import consume, user_genres, cartoons
+from recomserv.logic import build_recommendations
+from recomserv.database import SessionLocal
+from recomserv.models import ViewHistory
 from pydantic import BaseModel
 from jose import jwt
-from .database import engine, Base
-from . import models
+from recomserv.database import engine, Base
+from recomserv import models
 
 Base.metadata.create_all(bind=engine)
 

@@ -1,10 +1,10 @@
 from fastapi import FastAPI, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
-from .database import SessionLocal, engine
-from .models import UserEntity, GENRES_DICT, genre_ids_to_names
-from .security import crypt_pass, verify_pass, forge_token, SECRET, ALGO
-from .events import emit_genre_event
-from .schemas import GenreUpdate
+from authserv.database import SessionLocal, engine
+from authserv.models import UserEntity, GENRES_DICT, genre_ids_to_names
+from authserv.security import crypt_pass, verify_pass, forge_token, SECRET, ALGO
+from authserv.events import emit_genre_event
+from authserv.schemas import GenreUpdate
 from jose import jwt
 
 
@@ -19,7 +19,7 @@ def db_session():
     finally:
         db.close()
 
-def get_current_user(token: str = Query(None, description="JWT token from /auth/login")) -> int:
+def get_current_user(token: str = Query(None, description="JWT из /auth/login")) -> int:
     if not token:
         raise HTTPException(403)
     try:
@@ -43,8 +43,6 @@ def get_admin_user(token: str = Query(None, description="JWT token from /auth/lo
         raise
     except:
         raise HTTPException(403)
-
-
 
 @app.post("/auth/register")
 def register(

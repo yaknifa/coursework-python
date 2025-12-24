@@ -37,6 +37,6 @@ def emit_cartoon_event(cartoon):
         conn.close()
 
     except (AMQPConnectionError, StreamLostError) as e:
-        log.warning("Failed to publish cartoon event: %s", e)
+        log.warning("", e)
     except Exception:
-        log.exception("Unexpected error while publishing cartoon event")
+        log.exception("")

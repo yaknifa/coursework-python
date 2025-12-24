@@ -1,13 +1,12 @@
 from fastapi import FastAPI, Depends, Query, HTTPException
 from sqlalchemy.orm import Session
-from .database import SessionLocal, engine
-from .models import CartoonEntity, GenreEntity, GENRES_DICT, genre_ids_to_names, genre_names_to_ids
-from .events import emit_cartoon_event
+from dataserv.database import SessionLocal, engine
+from dataserv.models import CartoonEntity, GenreEntity, GENRES_DICT, genre_ids_to_names, genre_names_to_ids
+from dataserv.events import emit_cartoon_event
 from pydantic import BaseModel, field_validator
 from jose import jwt
 import logging
 
-# 🔥 NEW
 log = logging.getLogger(__name__)
 
 GenreEntity.metadata.create_all(bind=engine)
@@ -19,7 +18,6 @@ SECRET = "ULTRA_SECRET_KEY"
 ALGO = "HS256"
 
 
-# 🔥 NEW — ПРИ СТАРТЕ СЕРВИСА
 @app.on_event("startup")
 def emit_all_cartoons_on_startup():
     db = SessionLocal()
@@ -48,21 +46,21 @@ class CartoonCreate(BaseModel):
     @classmethod
     def validate_name(cls, v):
         if not v or not v.strip():
-            raise ValueError('Name cannot be empty')
+            raise ValueError('Имя мульта не может быть пустым')
         return v
 
     @field_validator('synopsis')
     @classmethod
     def validate_synopsis(cls, v):
         if not v or not v.strip():
-            raise ValueError('Synopsis cannot be empty')
+            raise ValueError('Мульт не может быть без описания')
         return v
 
     @field_validator('genre_ids')
     @classmethod
     def validate_genre_ids(cls, v):
         if not v or len(v) == 0:
-            raise ValueError('At least one genre is required')
+            raise ValueError('Нужно назначить хотя бы один жанр')
         return v
 
 
@@ -82,17 +80,17 @@ def db_session():
 
 def get_admin_user(token: str = Query(None)) -> int:
     if not token:
-        raise HTTPException(403, "Unauthorized: token required")
+        raise HTTPException(403, "")
     try:
         payload = jwt.decode(token, SECRET, algorithms=[ALGO])
         role = payload.get("role", "user")
         if role != "admin":
-            raise HTTPException(403, "Forbidden: admin access required")
+            raise HTTPException(403, "")
         return int(payload.get("sub"))
     except HTTPException:
         raise
     except:
-        raise HTTPException(403, "Unauthorized: invalid token")
+        raise HTTPException(403, "")
 
 
 @app.get("/genres")
@@ -159,7 +157,7 @@ def update_cartoon(
 
     cartoon = db.query(CartoonEntity).get(cartoon_id)
     if not cartoon:
-        raise HTTPException(404, f"Cartoon {cartoon_id} not found")
+        raise HTTPException(404, f"Мульт с айди {cartoon_id} не найден")
 
     if body.name is not None:
         cartoon.name = body.name
@@ -196,7 +194,7 @@ def delete_cartoon(
 
     cartoon = db.query(CartoonEntity).get(cartoon_id)
     if not cartoon:
-        raise HTTPException(404, f"Cartoon {cartoon_id} not found")
+        raise HTTPException(404, f"Мульт с айди {cartoon_id} не найден")
 
     cartoon_name = cartoon.name
     db.delete(cartoon)

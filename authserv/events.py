@@ -26,7 +26,6 @@ def _rabbit_params(default_host="172.28.227.144"):
             credentials=creds,
         )
 
-    # единые тайминги
     params.heartbeat = 60
     params.blocked_connection_timeout = 30
     params.socket_timeout = 5
@@ -47,7 +46,6 @@ def emit_genre_event(user_id: int, genres: list[int]):
         conn = pika.BlockingConnection(_rabbit_params())
         ch = conn.channel()
 
-        # ВАЖНО: очередь должна объявляться одинаково у producer и consumer
         ch.queue_declare(queue="genre_updates", durable=False)
 
         payload = {
@@ -72,7 +70,7 @@ def emit_genre_event(user_id: int, genres: list[int]):
         conn.close()
 
     except (AMQPConnectionError, StreamLostError) as e:
-        log.error("RabbitMQ unavailable, genre event not sent: %s", e)
+        log.error("ошибка соединения с RabbitMQ: %s", e)
 
     except Exception:
-        log.exception("Unexpected error while emitting genre event")
+        log.exception("неожиданная ошибка при отправке события жанров")

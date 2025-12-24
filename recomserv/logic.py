@@ -18,23 +18,21 @@ def fetch_user_genres_from_auth(uid: int, token: str) -> list[int]:
         data = resp.json()
         return [int(g) for g in data.get("genre_ids", [])]
     except Exception as e:
-        log.warning("Failed to fetch genres from auth: %s", e)
+        log.warning("", e)
         return []
 
 
 def build_recommendations(uid, user_genres, cartoons, token=None, db=None):
-    log.warning("CARTOONS COUNT = %s", len(cartoons))
+    log.warning("Количество загруженных мультфильмов в БД = %s", len(cartoons))
 
-    # 1. жанры пользователя
     if uid not in user_genres or not user_genres.get(uid):
         genres = fetch_user_genres_from_auth(uid, token)
         if not genres:
-            return {"message": "Пользователь пока не имеет любимых жанров"}
+            return {"Пользователь пока не имеет любимых жанров"}
         user_genres[uid] = genres
 
     user_fav_genres = set(user_genres[uid])
 
-    # 2. просмотренные мультфильмы
     watched_ids = set()
     if db:
         try:
